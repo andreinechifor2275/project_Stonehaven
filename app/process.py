@@ -5,6 +5,7 @@ import anthropic
 
 from app.db import connect, init_schema
 from app.dedupe import dedupe
+from app.export import RESULTS_DIR, export
 from app.extract import extract
 from app.parsing import parse_article
 
@@ -148,6 +149,10 @@ def main() -> None:
     groups = dedupe()
     print(f"Dedupe: {groups['events']} events -> {groups['groups']} groups "
           f"({groups['multi_source']} reported by several articles)")
+
+    # Snapshot of the results as files, readable without running the app
+    summary = export()
+    print(f"Exported {summary['events_unique']} events to {RESULTS_DIR}/")
 
 
 if __name__ == "__main__":

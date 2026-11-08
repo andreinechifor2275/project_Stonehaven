@@ -1,0 +1,26 @@
+{
+  "generated_at": "2026-11-08T22:52:15+00:00",
+  "model": "claude-haiku-5-5",
+  "articles": 30,
+  "articles_ok": 30,
+  "articles_empty": 0,
+  "articles_failed": 0,
+  "events_extracted": 36,
+  "events_unique": 28,
+  "events_multi_source": 6,
+  "events_to_review": 2,
+  "input_tokens": 78612,
+  "output_tokens": 10002,
+  "cost_usd": 0.012866,
+  "events_by_type": {
+    "acquisition": 11,
+    "regulatory": 7,
+    "product_launch": 4,
+    "licensing": 2,
+    "merger": 1,
+    "recall": 1,
+    "funding": 1,
+    "divestiture": 1
+  },
+  "note": "cost_usd = sum of the last processing of each article (one full run)"
+}
