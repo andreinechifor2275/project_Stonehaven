@@ -21,12 +21,19 @@ class Event(BaseModel):
         "conditional_approval", "positive_opinion", "launched", "recalled", "unknown",
     ]
     company: str | None
-    counterparty: str | None
+    counterparty: str | None = Field(
+        description="Other side of a deal. Always null for regulatory, product_launch and recall; "
+                    "a regulator (FDA, EMA, VMD, USDA, ...) is never a counterparty."
+    )
     product: str | None
     amount_millions: float | None
     currency: str | None = Field(pattern=r"^[A-Z]{3}$")  # ISO 4217, e.g. USD
     event_date: date | None
-    relevance: Literal["core", "adjacent", "out_of_scope"]
+    relevance: Literal["core", "adjacent", "out_of_scope"] = Field(
+        description="core = veterinary medicines/vaccines/diagnostics, vet clinics, animal biotech "
+                    "(incl. aquaculture fish health); adjacent = feed, animal nutrition, agriculture; "
+                    "out_of_scope = not about animal health (e.g. human medicines)."
+    )
     is_background: bool
     is_correction: bool
     summary: str
@@ -48,8 +55,10 @@ Report the events with the record_events tool, following these rules:
 
 1. Use only what the article says. No outside knowledge, no guessing. Unknown fields are null.
 2. company = the main actor (buyer, licensor, seller in a divestiture, company whose product is
-   approved/launched/recalled, company raising money). counterparty = the other side (target,
-   licensee, buyer in a divestiture, lead investor). Use the company's full name as written.
+   approved/launched/recalled, company raising money). counterparty = the other side of a deal
+   (target, licensee, buyer in a divestiture, lead investor). Use the company's full name as written.
+   For regulatory, product_launch and recall events counterparty is ALWAYS null: the regulator
+   (FDA, EMA, VMD, USDA, ...) is not a counterparty; name it only in summary.
 3. amount_millions = deal value in millions, in the article's original currency
    ("USD 410 million" -> 410, "EUR 1.2 billion" -> 1200, "32,5 milioane de lei" -> 32.5).
    null if the amount is not disclosed. If an upfront amount and extra milestone payments are both
@@ -68,9 +77,11 @@ Report the events with the record_events tool, following these rules:
    news ("bought X in 2021", "approved in June", "after it agreed to buy Y").
 9. If the article corrects an earlier report, report the event with the corrected value and
    is_correction = true.
-10. relevance: core = veterinary medicines, vaccines, diagnostics and animal health companies;
-    adjacent = related businesses (animal feed, vet clinics, investors in animal health);
-    out_of_scope = human medicines and anything not about animal health.
+10. relevance:
+    core = veterinary medicines and vaccines, veterinary diagnostics, veterinary clinics,
+           animal biotech (including fish health in aquaculture);
+    adjacent = animal feed, animal nutrition, agriculture;
+    out_of_scope = anything not about animal health (e.g. human medicines).
 11. event_date = YYYY-MM-DD only if the exact day is written. "Monday", "in June", "Q1 2027" -> null.
 12. summary = one sentence in English. evidence = one sentence copied exactly, word for word, from
     the article (in the article's language).
