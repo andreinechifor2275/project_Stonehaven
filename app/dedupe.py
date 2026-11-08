@@ -9,6 +9,8 @@ from app.db import connect
 LEGAL_SUFFIXES = {"inc", "ltd", "llc", "as", "nv", "kk", "gmbh", "sa"}
 AMOUNT_TOLERANCE = 0.05            # amounts within 5% count as the same
 CONFLICT_PREFIX = "amounts differ in group"  # lets a re-run replace its own old reason
+# Only these events are about one product; for deals the product is optional detail
+PRODUCT_EVENT_TYPES = {"regulatory", "product_launch", "recall", "licensing"}
 
 SELECT_EVENTS = """
 SELECT e.id, e.article_id, e.event_type, e.company, e.counterparty, e.product,
@@ -78,11 +80,12 @@ def dedupe() -> dict:
 
         groups = defaultdict(list)
         for r in rows:
+            product = r["product"] if r["event_type"] in PRODUCT_EVENT_TYPES else None
             key = "|".join([
                 r["event_type"],
                 normalize_company(r["company"], known_companies),
                 normalize_company(r["counterparty"], known_companies),
-                normalize_company(r["product"], known_products),
+                normalize_company(product, known_products),
             ])
             groups[key].append(r)
 
