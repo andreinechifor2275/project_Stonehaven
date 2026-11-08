@@ -1,0 +1,11 @@
+# Secrets
+.env
+
+# The assessment brief contains the API key in plain text
+*.docx
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/

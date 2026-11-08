@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tracker
+      POSTGRES_PASSWORD: tracker
+      POSTGRES_DB: tracker
+    ports:
+      - "5433:5432"            # host 5433 -> container 5432 (avoids clashing with a local Postgres)
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # keep data between restarts
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tracker -d tracker"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  app:
+    build: .
+    env_file: .env             # ANTHROPIC_API_KEY lives only here
+    environment:
+      DATABASE_URL: postgresql://tracker:tracker@db:5432/tracker   # "db" = service name on the compose network
+    command: uvicorn app.web:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy   # wait for pg_isready, not just container start
+    volumes:
+      - ./data:/code/data        # input articles
+      - ./results:/code/results  # exported results land on the host
+
+volumes:
+  pgdata:
