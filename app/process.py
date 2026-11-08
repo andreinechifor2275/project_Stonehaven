@@ -4,6 +4,7 @@ from pathlib import Path
 import anthropic
 
 from app.db import connect, init_schema
+from app.dedupe import dedupe
 from app.extract import extract
 from app.parsing import parse_article
 
@@ -142,6 +143,11 @@ def main() -> None:
         f"empty: {stats['empty']} | failed: {stats['failed']}\n"
         f"Events extracted this run: {stats['events']} | cost this run: ${stats['cost']:.6f}"
     )
+
+    # Group duplicates across all articles (also cached ones); pure SQL + Python, no API cost
+    groups = dedupe()
+    print(f"Dedupe: {groups['events']} events -> {groups['groups']} groups "
+          f"({groups['multi_source']} reported by several articles)")
 
 
 if __name__ == "__main__":

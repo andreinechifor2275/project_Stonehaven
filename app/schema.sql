@@ -39,5 +39,9 @@ CREATE TABLE IF NOT EXISTS events (
     group_key        TEXT                       -- same key = same real-world event across articles
 );
 
+-- Added for dedupe (step 6); ALTER ... IF NOT EXISTS also upgrades an existing database
+ALTER TABLE events ADD COLUMN IF NOT EXISTS is_primary BOOLEAN NOT NULL DEFAULT false;  -- one row per group shown to the analyst
+ALTER TABLE events ADD COLUMN IF NOT EXISTS source_count INTEGER;                       -- how many articles report this event
+
 CREATE INDEX IF NOT EXISTS events_article_id_idx ON events (article_id);
 CREATE INDEX IF NOT EXISTS events_group_key_idx ON events (group_key);
