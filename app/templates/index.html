@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Animal Health Deal Tracker</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 24px; color: #222; }
+  h1 { font-size: 1.4em; margin: 0 0 12px; }
+  .stats span { display: inline-block; margin-right: 24px; }
+  .stats b { font-size: 1.3em; }
+  form { margin: 16px 0; padding: 10px; background: #f4f4f4; border-radius: 6px; }
+  form label { margin-right: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92em; }
+  th { text-align: left; background: #333; color: #fff; padding: 6px; }
+  td { padding: 6px; vertical-align: top; }
+  tbody { border-bottom: 1px solid #ccc; }
+  tbody.review { background: #fff8e1; }
+  tr.details td { color: #555; padding-top: 0; }
+  .muted { color: #888; font-size: 0.85em; }
+  .num { text-align: right; white-space: nowrap; }
+  .badge { padding: 1px 6px; border-radius: 4px; background: #e0e0e0; white-space: nowrap; }
+  .badge.review { background: #ffb300; }
+  blockquote { margin: 4px 0; padding-left: 8px; border-left: 3px solid #ccc; font-style: italic; }
+</style>
+</head>
+<body>
+
+<h1>Animal Health Deal Tracker</h1>
+
+<div class="stats">
+  <span><b>{{ stats.articles }}</b> articles{% if stats.articles_not_ok %} ({{ stats.articles_not_ok }} empty/failed){% endif %}</span>
+  <span><b>{{ stats.events }}</b> events</span>
+  <span><b>{{ stats.to_review }}</b> to review</span>
+  <span><b>${{ "%.4f"|format(stats.cost) }}</b> LLM cost</span>
+</div>
+
+<form method="get" action="/">
+  <label>Type
+    <select name="event_type">
+      <option value="">all</option>
+      {% for t in types %}
+      <option value="{{ t }}" {% if t == filters.event_type %}selected{% endif %}>{{ t }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Company <input type="text" name="company" value="{{ filters.company }}"></label>
+  <label><input type="checkbox" name="review" value="true" {% if filters.review %}checked{% endif %}> only to review</label>
+  <label><input type="checkbox" name="show_all" value="true" {% if filters.show_all %}checked{% endif %}> show background / out of scope</label>
+  <button type="submit">Filter</button>
+  <a href="/">reset</a>
+  &nbsp;|&nbsp; <a href="/events.csv?{{ request.url.query }}">Download CSV</a>
+</form>
+
+<p class="muted">{{ events|length }} events shown, newest first.
+  Dates marked "publ." are the article's publication date (the exact event day was not stated).</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Date</th><th>Type</th><th>Status</th><th>Company</th><th>Counterparty</th>
+      <th>Product</th><th class="num">Amount</th><th>Sources</th><th></th>
+    </tr>
+  </thead>
+  {% for e in events %}
+  <tbody class="{% if e.needs_review %}review{% endif %}">
+    <tr>
+      <td>{{ e.date or "?" }}{% if e.date_from_article %} <span class="muted">publ.</span>{% endif %}</td>
+      <td>{{ e.event_type }}</td>
+      <td><span class="badge">{{ e.status }}</span></td>
+      <td>{{ e.company or "" }}</td>
+      <td>{{ e.counterparty or "" }}</td>
+      <td>{{ e.product or "" }}</td>
+      <td class="num">
+        {% if e.amount_millions is not none %}{{ "%g"|format(e.amount_millions) }}M {{ e.currency or "?" }}
+        {% else %}<span class="muted">undisclosed</span>{% endif %}
+      </td>
+      <td>{{ e.source_count }}</td>
+      <td>{% if e.needs_review %}<span class="badge review">review</span>{% endif %}</td>
+    </tr>
+    <tr class="details">
+      <td></td>
+      <td colspan="8">
+        {{ e.summary }}
+        <blockquote>{{ e.evidence }}</blockquote>
+        {% if e.needs_review %}<div><b>Review:</b> {{ e.review_reason }}</div>{% endif %}
+        <div class="muted">
+          {{ e.source }} &middot; {{ e.article_title }} ({{ e.filename }})
+          {% if e.relevance != "core" %} &middot; relevance: {{ e.relevance }}{% endif %}
+          {% if e.is_background %} &middot; background mention{% endif %}
+        </div>
+      </td>
+    </tr>
+  </tbody>
+  {% else %}
+  <tbody><tr><td colspan="9">No events match these filters.</td></tr></tbody>
+  {% endfor %}
+</table>
+
+</body>
+</html>
