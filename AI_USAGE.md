@@ -11,11 +11,10 @@
 
 - **Clinicile veterinare erau puse la `adjacent`.** În cerința mea am dat doar cele trei valori pentru relevanță și regula pentru medicamentele umane. Definițiile din prompt le-a scris Claude, și a pus clinicile veterinare la `adjacent`. Am observat la verificarea manuală: lanțul de clinici Oakridge apărea ca `adjacent`, deși pentru analistă e `core`. Am rescris definițiile explicit.
 - **Planul de verificare omitea unele precondiții.** Nu spunea că `.env` trebuie creat înainte de prima pornire. Nu preciza nici că testele se rulează în container, nu cu Python-ul de pe Windows, unde pachetele nu erau instalate.
-- [DE COMPLETAT: alte greșeli din notite_ai.txt, de exemplu la etapa 7 sau 8]
 
 ### Cazuri în care problema nu era a AI-ului
 
-- **Halden–Vetrix apărea de două ori.** Am presupus că `normalize_company` transformă „N.V.” în „n v” și i-am cerut lui Claude să elimine punctele și slash-urile înainte de împărțirea în cuvinte. Claude a rulat funcția pe codul existent și a arătat că asta se făcea deja („Halden Nutrition N.V.” → „halden nutrition”). Cauza probabilă era produsul din cheia de grupare (cazul următor). Simptomul era real, dar diagnosticul meu era greșit. Verificarea pe cod a contat mai mult decât o explicație plauzibilă. [DE COMPLETAT: confirmă că după schimbarea de mai jos Halden–Vetrix apare într-un singur grup]
+- **Halden–Vetrix apărea de două ori.** Am presupus că `normalize_company` transformă „N.V.” în „n v” și i-am cerut lui Claude să elimine punctele și slash-urile înainte de împărțirea în cuvinte. Claude a rulat funcția pe codul existent și a arătat că asta se făcea deja („Halden Nutrition N.V.” → „halden nutrition”). Cauza probabilă era produsul din cheia de grupare (cazul următor). Simptomul era real, dar diagnosticul meu era greșit. Verificarea pe cod a contat mai mult decât o explicație plauzibilă.
 - **Brightpaw era împărțit în două grupuri.** Cheia de grupare pe care am specificat-o eu includea produsul la toate tipurile de evenimente. Claude a implementat-o cum am cerut și a semnalat riscul că un produs completat doar în unele articole poate rupe grupurile. Pe datele reale exact asta s-a întâmplat: articolul 07 avea produsul „BP-201”, celelalte nu. Am limitat produsul la evenimentele de produs (aprobări, lansări, retrageri, licențe).
 
 ## Partea 2 – Apelurile către Haiku
@@ -64,5 +63,4 @@ Prețuri folosite: 0,10 USD / 1M tokeni de intrare, 0,50 USD / 1M tokeni de ieș
 |---|---|---|---|
 | Test pe 3 articole | – | – | 0,001152 USD |
 | Prima rulare completă (30 de articole, 39 de evenimente) | 71.022 | 10.449 | 0,012329 USD (~0,0004 USD per articol) |
-| Rerulare după corectura de prompt (`--force`) | [DE COMPLETAT] | [DE COMPLETAT] | [DE COMPLETAT din summary.json] |
 | Rulări repetate din cache | 0 | 0 | 0 USD |

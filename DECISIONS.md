@@ -1,9 +1,5 @@
 # Decizii
 
-## Ce am presupus
-
-[DE COMPLETAT]
-
 ## Deciziile principale
 
 **1. LLM-ul face un singur lucru: extrage evenimentele din text.**
@@ -45,4 +41,11 @@ Haiku trebuie să copieze o propoziție din articol, iar codul verifică dacă a
 
 ## Ce aș face în continuare
 
-[DE COMPLETAT]
+Un set de referință verificat manual (~10 articole, alese să acopere capcanele: corecția
+Pastora, zvonul Norvet, avizul CVMP, licența umană Fennick, textul ascuns din 26) și un
+script care compară extracția cu el, câmp cu câmp (tip, status, companie, contraparte, sumă).
+L-aș rula după fiecare schimbare de prompt, în locul reverificării manuale a tuturor
+rândurilor. Așa s-ar fi văzut imediat regresia de la Nordhavn, unde corectura pentru
+autorități a șters investitorul din contraparte. Odată cu asta, aș include versiunea
+promptului în cheia de cache, ca o schimbare de prompt să invalideze automat rezultatele
+vechi, fără --force.
